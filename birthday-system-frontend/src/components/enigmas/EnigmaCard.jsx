@@ -19,7 +19,23 @@ const enigmaImages = Object.fromEntries(
 export default function EnigmaCard({ enigma, progressKey, onImageSettled }) {
   const record = enigma ?? {};
   const id = record.idenigma ?? record.id ?? record._id;
-  const title = record.titulo ?? record.title ?? `Enigma ${id ?? ""}`;
+  const namesById = {
+    1: "Escena del crimen",
+    2: "Interrogatorio",
+    3: "Documentos clasificados",
+  };
+  const descriptionsById = {
+    1: "Analiza las pistas, revisa el lugar y descubre qué ocurrió realmente.",
+    2: "Escucha las declaraciones y encuentra las contradicciones que revelan la verdad.",
+    3: "Examina los documentos ocultos y relaciona cada detalle con el caso.",
+  };
+  const numericId = Number(id);
+  const title = Number.isInteger(numericId)
+    ? namesById[numericId] ?? record.titulo ?? record.title ?? `Enigma ${id}`
+    : record.titulo ?? record.title ?? `Enigma ${id ?? ""}`;
+  const description = Number.isInteger(numericId)
+    ? descriptionsById[numericId] ?? record.descripcion ?? record.description ?? "Resuelve las pistas y descubre la verdad que se esconde tras este caso."
+    : record.descripcion ?? record.description ?? "Resuelve las pistas y descubre la verdad que se esconde tras este caso.";
   const providedImage =
     record.imagenResumen ??
     record.imagen ??
@@ -38,10 +54,20 @@ export default function EnigmaCard({ enigma, progressKey, onImageSettled }) {
 
   const markImageSettled = () => onImageSettled?.(imageProgressKey);
 
+  const complete = Boolean(
+    record.complete ??
+    record.completed ??
+    record.resuelto ??
+    record.resuelta ??
+    record.completado ??
+    record.unlocked ??
+    record.solved,
+  );
+
   if (!enigma) return null;
 
   return (
-    <article className="enigma-card">
+    <article className={`enigma-card${complete ? " is-complete" : " is-pending"}`}>
       <div className="enigma-card-image" aria-label={`Imagen de ${title}`}>
         <div className="enigma-card-image-placeholder" aria-hidden="true">
           <span>EL ENIGMA</span>
@@ -59,11 +85,20 @@ export default function EnigmaCard({ enigma, progressKey, onImageSettled }) {
             }}
           />
         )}
+        <span
+          className={`enigma-card-status${complete ? " is-complete" : " is-pending"}`}
+          role="status"
+          aria-label={complete ? "Enigma completado" : "Enigma pendiente"}
+        >
+          <span className="enigma-card-status-dot" aria-hidden="true" />
+          {complete ? "Completado" : "Pendiente"}
+        </span>
         <span className="enigma-card-id">Caso {id ?? "—"}</span>
       </div>
 
       <div className="enigma-card-content">
         <h2 className="enigma-card-title">{title}</h2>
+        <p className="enigma-card-description">{description}</p>
         <a
           className="enigma-card-resolve"
           href={id != null ? `/home/${encodeURIComponent(id)}` : undefined}

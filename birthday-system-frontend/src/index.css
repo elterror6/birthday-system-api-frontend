@@ -87,9 +87,12 @@ body {
 
 .enigma-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 270px));
   align-items: stretch;
   gap: 24px;
+  justify-content: center;
+  justify-items: center;
+  grid-auto-flow: row;
 }
 
 .enigma-loading-progress {
@@ -251,12 +254,67 @@ body {
   backdrop-filter: blur(8px);
 }
 
+.enigma-card-status {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid #ffffff66;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 750;
+  backdrop-filter: blur(8px);
+}
+
+.enigma-card-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.enigma-card-status.is-complete {
+  background: #e8fff1ed;
+  color: #17663a;
+  box-shadow: 0 4px 12px #0b4a2b24;
+}
+
+.enigma-card-status.is-complete .enigma-card-status-dot {
+  background: #29a867;
+  box-shadow: 0 0 0 3px #29a86724;
+}
+
+.enigma-card-status.is-pending {
+  background: #092244cc;
+  color: #fff;
+}
+
+.enigma-card-status.is-pending .enigma-card-status-dot {
+  background: #8fc5ff;
+  box-shadow: 0 0 0 3px #8fc5ff24;
+}
+
+.enigma-card.is-complete {
+  border-color: #92c9a8;
+}
+
 .enigma-card-content {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 22px;
+  gap: 12px;
   padding: 20px;
+}
+
+.enigma-card-description {
+  min-height: 3.9em;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
 }
 
 .enigma-card-title {
