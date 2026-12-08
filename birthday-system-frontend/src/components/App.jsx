@@ -7,18 +7,25 @@ export default function App() {
   const [path, setPath] = useState(
     () => window.location.hash.slice(1).replace(/\/+$/, "") || "/",
   );
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    () => Boolean(sessionStorage.getItem("jwt")),
+  );
   const enigmaMatch = path.match(/^\/home\/([^/]+)$/);
-  const isAuthenticated = Boolean(sessionStorage.getItem("jwt"));
 
   useEffect(() => {
-    const handleHashChange = () => {
+    const handleNavigationChange = () => {
       setPath(window.location.hash.slice(1).replace(/\/+$/, "") || "/");
+      setIsAuthenticated(Boolean(sessionStorage.getItem("jwt")));
     };
 
-    window.addEventListener("hashchange", handleHashChange);
-    handleHashChange();
+    window.addEventListener("hashchange", handleNavigationChange);
+    window.addEventListener("authchange", handleNavigationChange);
+    handleNavigationChange();
 
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    return () => {
+      window.removeEventListener("hashchange", handleNavigationChange);
+      window.removeEventListener("authchange", handleNavigationChange);
+    };
   }, []);
 
   useEffect(() => {

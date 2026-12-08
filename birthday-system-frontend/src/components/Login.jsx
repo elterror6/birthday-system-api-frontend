@@ -25,6 +25,7 @@ export default function Login() {
           sessionStorage.setItem("jwt", credential);
           sessionStorage.setItem("email", profile.email || "");
           sessionStorage.setItem("name", profile.name || "Usuario");
+          window.dispatchEvent(new Event("authchange"));
           window.location.hash = "/home";
         },
       });
