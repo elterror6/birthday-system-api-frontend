@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "../Header.jsx";
-import { getEnigma } from "../../utils/apicalls.js";
+import PistaList from "./PistaList.jsx";
+import { getEnigma, getAllPistasDeEnigma } from "../../utils/apicalls.js";
 
 export default function EnigmaDetail({ idenigma }) {
   const [enigma, setEnigma] = useState(null);
@@ -10,6 +11,9 @@ export default function EnigmaDetail({ idenigma }) {
   const [statementHtml, setStatementHtml] = useState("");
   const [statementLoading, setStatementLoading] = useState(false);
   const [statementError, setStatementError] = useState(false);
+  const [pistas, setPistas] = useState([]);
+  const [pistasLoading, setPistasLoading] = useState(true);
+  const [pistasError, setPistasError] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -27,6 +31,32 @@ export default function EnigmaDetail({ idenigma }) {
       })
       .finally(() => {
         if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [idenigma, retry]);
+
+  useEffect(() => {
+    let active = true;
+
+    setPistasLoading(true);
+    setPistasError(false);
+
+    getAllPistasDeEnigma(idenigma)
+      .then((response) => {
+        if (!active) return;
+        const list = Array.isArray(response)
+          ? response
+          : response?.pistas ?? response?.data ?? [];
+        setPistas(Array.isArray(list) ? list : []);
+      })
+      .catch(() => {
+        if (active) setPistasError(true);
+      })
+      .finally(() => {
+        if (active) setPistasLoading(false);
       });
 
     return () => {
@@ -190,6 +220,8 @@ export default function EnigmaDetail({ idenigma }) {
                 <p>{statement}</p>
               )}
             </section>
+
+            {!pistasLoading && !pistasError && <PistaList pistas={pistas} />}
           </article>
         )}
       </main>
