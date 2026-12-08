@@ -94,30 +94,6 @@ export default function EnigmaDetail({ idenigma }) {
       : "No hay un enunciado disponible para este enigma.";
 
   useEffect(() => {
-    if (!statementValue || typeof statementValue !== "string") {
-      setStatementHtml("");
-      setStatementLoading(false);
-      setStatementError(false);
-      return;
-    }
-
-    const rawPath = typeof statementValue === "string"
-      ? statementValue
-      : "";
-    const normalizedPath = rawPath
-      .trim()
-      .replace(/^\.?(?:\/)?public\//, "/")
-      .replace(/^\.\//, "/")
-      .replace(/^enunciados\//, "/enunciados/");
-    const isHtmlRoute = /\.html?(?:\?.*)?(?:#.*)?$/i.test(normalizedPath);
-
-    if (!isHtmlRoute) {
-      setStatementHtml("");
-      setStatementLoading(false);
-      setStatementError(false);
-      return;
-    }
-
     let active = true;
 
     setStatementLoading(true);
@@ -128,47 +104,50 @@ export default function EnigmaDetail({ idenigma }) {
     const toPublicUrl = (path) => {
       if (/^https?:\/\//i.test(path)) return path;
       const relativePath = path.replace(/^\/+/, "");
-      return new URL(`${baseUrl}/${relativePath}`.replace(/\/+/g, "/"), window.location.origin).toString();
+      return new URL(`${baseUrl}/${relativePath}`, window.location.origin).toString();
     };
 
-    const routeUrl = toPublicUrl(normalizedPath);
-    const candidates = [routeUrl];
-    const fallbackPath = `enunciados/enigma-${Number.isInteger(numericId) ? numericId : idenigma}.html`;
-    const fallbackUrl = toPublicUrl(fallbackPath);
-    if (routeUrl !== fallbackUrl) {
-      candidates.push(fallbackUrl);
+    const candidates = [];
+    if (typeof statementValue === "string") {
+      const normalizedPath = statementValue.trim()
+        .replace(/^\.?(?:\/)?public\//, "/")
+        .replace(/^\.\//, "/")
+        .replace(/^enunciados\//, "/enunciados/");
+
+      if (/\.html?(?:\?.*)?(?:#.*)?$/i.test(normalizedPath)) {
+        candidates.push(toPublicUrl(normalizedPath));
+      }
     }
+
+    const fallbackUrl = toPublicUrl(
+      `enunciados/enigma-${Number.isInteger(numericId) ? numericId : idenigma}.html`,
+    );
+    if (!candidates.includes(fallbackUrl)) candidates.push(fallbackUrl);
 
     const loadStatement = async () => {
       let lastError;
-
       for (const candidate of candidates) {
         try {
-          const response = await fetch(candidate);
+          const response = await fetch(candidate, { cache: "no-store" });
           if (!response.ok) throw new Error(`No se pudo cargar el enunciado (${response.status})`);
           return await response.text();
         } catch (error) {
           lastError = error;
         }
       }
-
       throw lastError;
     };
 
     loadStatement()
       .then((html) => {
         if (!active) return;
-
-        const parser = new DOMParser();
-        const documentFragment = parser.parseFromString(html, "text/html");
-
+        const documentFragment = new DOMParser().parseFromString(html, "text/html");
         documentFragment.querySelectorAll("script, style, iframe, object, embed").forEach((element) => element.remove());
         documentFragment.querySelectorAll("*").forEach((element) => {
           Array.from(element.attributes).forEach((attribute) => {
             if (/^on/i.test(attribute.name)) element.removeAttribute(attribute.name);
           });
         });
-
         documentFragment.querySelectorAll("img[src], source[src], video[src]").forEach((element) => {
           const src = element.getAttribute("src");
           if (src && !/^https?:\/\//i.test(src) && !/^data:/i.test(src)) {
@@ -178,7 +157,6 @@ export default function EnigmaDetail({ idenigma }) {
             element.setAttribute("src", `${baseUrl}/${publicPath}`);
           }
         });
-
         setStatementHtml(documentFragment.body.innerHTML);
       })
       .catch(() => {
@@ -191,7 +169,7 @@ export default function EnigmaDetail({ idenigma }) {
     return () => {
       active = false;
     };
-  }, [statementValue]);
+  }, [statementValue, numericId, idenigma]);
 
   const handleSolutionSubmit = async (event) => {
     event.preventDefault();
