@@ -124,14 +124,19 @@ export default function EnigmaDetail({ idenigma }) {
     setStatementError(false);
     setStatementHtml("");
 
-    const routeUrl = normalizedPath.startsWith("http://") || normalizedPath.startsWith("https://")
-      ? normalizedPath
-      : new URL(normalizedPath.replace(/^\/+/, "/"), window.location.origin).toString();
+    const baseUrl = import.meta.env.BASE_URL.replace(/\/+$/, "") || "";
+    const toPublicUrl = (path) => {
+      if (/^https?:\/\//i.test(path)) return path;
+      const relativePath = path.replace(/^\/+/, "");
+      return new URL(`${baseUrl}/${relativePath}`.replace(/\/+/g, "/"), window.location.origin).toString();
+    };
 
+    const routeUrl = toPublicUrl(normalizedPath);
     const candidates = [routeUrl];
-    const fallbackPath = `/enunciados/enigma-${Number.isInteger(numericId) ? numericId : idenigma}.html`;
-    if (routeUrl !== new URL(fallbackPath, window.location.origin).toString()) {
-      candidates.push(new URL(fallbackPath, window.location.origin).toString());
+    const fallbackPath = `enunciados/enigma-${Number.isInteger(numericId) ? numericId : idenigma}.html`;
+    const fallbackUrl = toPublicUrl(fallbackPath);
+    if (routeUrl !== fallbackUrl) {
+      candidates.push(fallbackUrl);
     }
 
     const loadStatement = async () => {
@@ -162,6 +167,16 @@ export default function EnigmaDetail({ idenigma }) {
           Array.from(element.attributes).forEach((attribute) => {
             if (/^on/i.test(attribute.name)) element.removeAttribute(attribute.name);
           });
+        });
+
+        documentFragment.querySelectorAll("img[src], source[src], video[src]").forEach((element) => {
+          const src = element.getAttribute("src");
+          if (src && !/^https?:\/\//i.test(src) && !/^data:/i.test(src)) {
+            const publicPath = src.startsWith("/")
+              ? src.replace(/^\/+/, "")
+              : src.replace(/^\.\/+/, "").replace(/^\.\.\/+/, "");
+            element.setAttribute("src", `${baseUrl}/${publicPath}`);
+          }
         });
 
         setStatementHtml(documentFragment.body.innerHTML);

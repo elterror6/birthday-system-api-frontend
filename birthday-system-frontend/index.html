@@ -13,8 +13,8 @@
       const params = new URLSearchParams(window.location.search);
       const route = params.get("route");
       if (route) {
-        const base = "<%= BASE_URL %>";
-        window.history.replaceState({}, "", `${base}${route}`);
+        const base = "/birthday-system-api-frontend/";
+        window.history.replaceState({}, "", `${base}${route.replace(/^\/+/, "")}`);
       }
     </script>
   </body>
