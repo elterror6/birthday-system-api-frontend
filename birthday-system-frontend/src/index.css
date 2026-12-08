@@ -1617,3 +1617,311 @@ body {
   color: #5a6f80;
   font-size: 0.85rem;
 }
+
+@media (max-width: 900px) {
+  .enigmas-content,
+  .enigma-detail-content,
+  .site-header-inner {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .login-card {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+  }
+
+  .login-content {
+    padding: 40px 32px;
+  }
+
+  .pistas-grid {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  body {
+    min-width: 280px;
+  }
+
+  .site-header-inner {
+    min-height: 68px;
+    gap: 10px;
+    padding: 10px 16px;
+  }
+
+  .site-brand {
+    gap: 9px;
+  }
+
+  .site-brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+
+  .site-brand-copy small {
+    display: none;
+  }
+
+  .site-navigation {
+    flex: 0 0 auto;
+  }
+
+  .site-navigation-link {
+    min-height: 38px;
+    padding: 0 10px;
+  }
+
+  .site-account {
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .site-account-name {
+    display: none;
+  }
+
+  .site-logout-button {
+    min-height: 38px;
+    padding: 0 12px;
+  }
+
+  .login-page {
+    display: block;
+    min-height: 100svh;
+    padding: 16px;
+  }
+
+  .login-card {
+    min-height: calc(100svh - 32px);
+    grid-template-columns: 1fr;
+  }
+
+  .login-content {
+    align-items: center;
+    justify-content: center;
+    padding: 36px 24px;
+    text-align: center;
+  }
+
+  .login-eyebrow {
+    margin-bottom: 18px;
+  }
+
+  .login-heading {
+    max-width: 12ch;
+    font-size: clamp(2rem, 10vw, 3rem);
+  }
+
+  .login-description {
+    margin: 16px 0 24px;
+  }
+
+  .login-google-button {
+    width: 100%;
+  }
+
+  .login-notice {
+    max-width: 100%;
+  }
+
+  .login-visual {
+    display: none;
+  }
+
+  .enigmas-content {
+    padding: 26px 16px 40px;
+  }
+
+  .enigmas-heading-row {
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .enigmas-heading {
+    font-size: clamp(2rem, 11vw, 3rem);
+  }
+
+  .enigmas-description {
+    max-width: 25ch;
+  }
+
+  .enigma-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .enigma-card {
+    max-width: 520px;
+  }
+
+  .candado {
+    padding: 14px 12px;
+  }
+
+  .enigma-detail-content {
+    padding: 18px 16px 36px;
+  }
+
+  .enigma-detail-back {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 14px;
+  }
+
+  .enigma-detail-card {
+    min-height: 300px;
+    padding: 28px 20px;
+    border-radius: 18px;
+  }
+
+  .enigma-detail-title {
+    max-width: 16ch;
+    font-size: clamp(2rem, 10vw, 3.25rem);
+  }
+
+  .enigma-detail-divider {
+    margin: 24px 0;
+  }
+
+  .enigma-detail-statement blockquote {
+    padding: 24px 22px 20px;
+  }
+
+  .enigma-detail-statement pre {
+    min-height: 180px;
+    padding: 52px 16px 18px;
+  }
+
+  .pistas-list {
+    margin-top: 34px;
+    padding-top: 26px;
+  }
+
+  .pistas-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .solution-section {
+    margin-top: 30px;
+    padding: 20px 16px;
+  }
+
+  .solution-controls {
+    flex-direction: column;
+  }
+
+  .solution-submit {
+    width: 100%;
+  }
+
+  .solution-modal-backdrop {
+    align-items: end;
+    padding: 12px;
+  }
+
+  .solution-modal {
+    padding: 28px 20px 20px;
+    border-radius: 18px;
+  }
+
+  .solution-modal-close {
+    width: 100%;
+  }
+}
+
+@media (max-width: 430px) {
+  .site-header-inner {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .site-brand-copy strong {
+    max-width: 9ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .site-navigation-link {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 0.82rem;
+  }
+
+  .site-navigation-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .site-logout-button {
+    min-width: 44px;
+  }
+
+  .enigmas-heading-row {
+    flex-wrap: wrap;
+  }
+
+  .enigmas-count {
+    order: 2;
+  }
+
+  .candado-header {
+    justify-content: flex-start;
+  }
+
+  .candado-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .candado-wheels {
+    max-width: 290px;
+  }
+
+  .enigma-card-content {
+    padding: 18px;
+  }
+
+  .enigma-card-resolve {
+    width: 100%;
+  }
+
+  .enigma-detail-card {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .enigma-detail-statement h2 {
+    font-size: 1.12rem;
+  }
+
+  .enigma-detail-statement pre::before {
+    right: 10px;
+    min-width: 108px;
+  }
+
+  .enigma-detail-statement pre::after {
+    left: 10px;
+  }
+
+  .pista-sobre-button {
+    min-height: 205px;
+  }
+
+  .pista-sobre-back,
+  .pista-sobre-front {
+    height: 155px;
+  }
+
+  .pista-sobre-letter {
+    min-height: 200px;
+    padding: 24px 18px 18px;
+  }
+
+  .pista-sobre-seal {
+    bottom: 64px;
+  }
+}
