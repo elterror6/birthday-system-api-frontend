@@ -1,12 +1,44 @@
 import { useCallback, useEffect, useState } from "react";
 import Header from "../Header.jsx";
+import Candado from "./Candado.jsx";
 import EnigmaCard from "./EnigmaCard.jsx";
 import { getAllEnigmas } from "../../utils/apicalls.js";
 
 const SKELETON_COUNT = 6;
 
+function getUnlockedNumbers(enigmas, numerosCandadoDesbloqueados = []) {
+  const digitsByPosition = [null, null, null];
+
+  if (Array.isArray(numerosCandadoDesbloqueados)) {
+    numerosCandadoDesbloqueados.forEach((value) => {
+      const number = Number(value);
+      if (number === 0) digitsByPosition[0] = 0;
+      else if (number === 1) digitsByPosition[1] = 1;
+      else if (number === 3) digitsByPosition[2] = 3;
+    });
+  }
+
+  // Respaldo: algunos registros pueden incluir numeroCandado directamente.
+  if (digitsByPosition.every((digit) => digit == null)) {
+    enigmas.forEach((enigma) => {
+      const record = enigma ?? {};
+      if (record.complete !== true && record.completed !== true && record.resuelto !== true && record.desbloqueado !== true) {
+        return;
+      }
+
+      const number = Number(record.numeroCandado);
+      if (number === 0) digitsByPosition[0] = 0;
+      else if (number === 1) digitsByPosition[1] = 1;
+      else if (number === 3) digitsByPosition[2] = 3;
+    });
+  }
+
+  return digitsByPosition;
+}
+
 export default function EnigmaList() {
   const [enigmas, setEnigmas] = useState([]);
+  const [numerosCandadoDesbloqueados, setNumerosCandadoDesbloqueados] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -31,10 +63,31 @@ export default function EnigmaList() {
     getAllEnigmas()
       .then((response) => {
         if (!active) return;
+
         const enigmaList = Array.isArray(response)
           ? response
           : response?.enigmas ?? response?.data ?? [];
-        setEnigmas(Array.isArray(enigmaList) ? enigmaList : []);
+
+        const sortedEnigmas = (Array.isArray(enigmaList) ? enigmaList : [])
+          .slice()
+          .sort((first, second) => {
+            const firstId = Number(first?.id ?? first?.idenigma ?? first?._id);
+            const secondId = Number(second?.id ?? second?.idenigma ?? second?._id);
+
+            if (Number.isInteger(firstId) && Number.isInteger(secondId)) {
+              return firstId - secondId;
+            }
+
+            return String(first?.id ?? first?.idenigma ?? first?._id ?? "")
+              .localeCompare(String(second?.id ?? second?.idenigma ?? second?._id ?? ""));
+          });
+
+        setEnigmas(sortedEnigmas);
+        setNumerosCandadoDesbloqueados(
+          Array.isArray(response?.numerosCandadoDesbloqueados)
+            ? response.numerosCandadoDesbloqueados
+            : [],
+        );
       })
       .catch(() => {
         if (active) setError(true);
@@ -47,6 +100,8 @@ export default function EnigmaList() {
       active = false;
     };
   }, [retry]);
+
+  const unlockedNumbers = getUnlockedNumbers(enigmas, numerosCandadoDesbloqueados);
 
   return (
     <div className="enigmas-page">
@@ -66,6 +121,8 @@ export default function EnigmaList() {
             </span>
           )}
         </div>
+
+        {!loading && !error && <Candado unlockedNumbers={unlockedNumbers} />}
 
         {(loading || (!error && enigmas.length > 0 && settledCards.size < enigmas.length)) && (
           <div className="enigma-loading-progress">
