@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import config from "../config.js";
 import loginImage from "../assets/imgLogin.png";
+import { navigate } from "../utils/navigation.js";
 
 export default function Login() {
   const googleButton = useRef(null);
@@ -26,7 +27,7 @@ export default function Login() {
           sessionStorage.setItem("email", profile.email || "");
           sessionStorage.setItem("name", profile.name || "Usuario");
           window.dispatchEvent(new Event("authchange"));
-          window.location.hash = "/home";
+          navigate("/home");
         },
       });
 

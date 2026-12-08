@@ -1,3 +1,5 @@
+import { navigate } from "../utils/navigation.js";
+
 export default function Header() {
   const email = sessionStorage.getItem("email");
   const name = sessionStorage.getItem("name");
@@ -9,13 +11,22 @@ export default function Header() {
     ["email", "name", "jwt", "googleCredential"].forEach((key) =>
       sessionStorage.removeItem(key),
     );
-    window.location.hash = "/";
+    window.dispatchEvent(new Event("authchange"));
+    navigate("/");
   };
 
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <a className="site-brand" href="#/" aria-label="El Enigma, inicio">
+        <a
+          className="site-brand"
+          href={`${import.meta.env.BASE_URL}`}
+          aria-label="El Enigma, inicio"
+          onClick={(event) => {
+            event.preventDefault();
+            navigate("/");
+          }}
+        >
           <span className="site-brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
               <circle cx="10.8" cy="10.8" r="6.3" />
@@ -29,7 +40,14 @@ export default function Header() {
         </a>
 
         <nav className="site-navigation" aria-label="Navegación principal">
-          <a className="site-navigation-link" href="#/home">
+          <a
+            className="site-navigation-link"
+            href={`${import.meta.env.BASE_URL}home`}
+            onClick={(event) => {
+              event.preventDefault();
+              navigate("/home");
+            }}
+          >
             <span className="site-navigation-dot" aria-hidden="true" />
             Enigmas
           </a>

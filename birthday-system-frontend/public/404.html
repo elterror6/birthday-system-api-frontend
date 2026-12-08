@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      const base = "/birthday-system-api-frontend/";
+      const route = window.location.pathname.startsWith(base)
+        ? window.location.pathname.slice(base.length)
+        : window.location.pathname.replace(/^\/+/, "");
+      window.location.replace(`${base}?route=${encodeURIComponent(route)}${window.location.search ? `&${window.location.search.slice(1)}` : ""}`);
+    </script>
+  </head>
+  <body></body>
+</html>

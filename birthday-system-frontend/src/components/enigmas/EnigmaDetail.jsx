@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Header from "../Header.jsx";
 import PistaList from "./PistaList.jsx";
 import { getEnigma, getAllPistasDeEnigma, setSolucion } from "../../utils/apicalls.js";
@@ -202,6 +202,10 @@ export default function EnigmaDetail({ idenigma }) {
           ? "La respuesta es correcta."
           : "La respuesta no es correcta."),
       });
+
+      if (correct) {
+        window.setTimeout(() => window.location.assign("/home"), 1400);
+      }
     } catch {
       setSolutionResult({
         correct: false,
