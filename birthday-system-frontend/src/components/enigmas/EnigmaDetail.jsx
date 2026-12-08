@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "../Header.jsx";
 import PistaList from "./PistaList.jsx";
-import { getEnigma, getAllPistasDeEnigma } from "../../utils/apicalls.js";
+import { getEnigma, getAllPistasDeEnigma, setSolucion } from "../../utils/apicalls.js";
 
 export default function EnigmaDetail({ idenigma }) {
   const [enigma, setEnigma] = useState(null);
@@ -14,6 +14,12 @@ export default function EnigmaDetail({ idenigma }) {
   const [pistas, setPistas] = useState([]);
   const [pistasLoading, setPistasLoading] = useState(true);
   const [pistasError, setPistasError] = useState(false);
+  const [respuesta, setRespuesta] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [modalAbierto, setModalAbierto] = useState(false);
+  const [solution, setSolution] = useState("");
+  const [solutionLoading, setSolutionLoading] = useState(false);
+  const [solutionResult, setSolutionResult] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -171,6 +177,45 @@ export default function EnigmaDetail({ idenigma }) {
     };
   }, [statementValue]);
 
+  const handleSolutionSubmit = async (event) => {
+    event.preventDefault();
+
+    const proposedSolution = solution.trim();
+    if (!proposedSolution || solutionLoading) return;
+
+    setSolutionLoading(true);
+    setSolutionResult(null);
+
+    try {
+      const response = await setSolucion(idenigma, proposedSolution);
+      const correct = Boolean(
+        response?.correcta ??
+        response?.correct ??
+        response?.acierto ??
+        response?.resuelto ??
+        response?.success,
+      );
+
+      setSolutionResult({
+        correct,
+        message: response?.message ?? response?.mensaje ?? (correct
+          ? "La respuesta es correcta."
+          : "La respuesta no es correcta."),
+      });
+
+      if (correct) {
+        window.setTimeout(() => window.location.assign("/home"), 1400);
+      }
+    } catch {
+      setSolutionResult({
+        correct: false,
+        message: "No se pudo comprobar la respuesta. Inténtalo de nuevo.",
+      });
+    } finally {
+      setSolutionLoading(false);
+    }
+  };
+
   return (
     <div className="enigma-detail-page">
       <Header />
@@ -221,10 +266,68 @@ export default function EnigmaDetail({ idenigma }) {
               )}
             </section>
 
+            <section className="solution-section" aria-labelledby="solution-title">
+              <div className="solution-heading">
+                <p className="solution-eyebrow">CASO ABIERTO</p>
+                <h2 id="solution-title">Introduce tu solución</h2>
+              </div>
+
+              <form className="solution-form" onSubmit={handleSolutionSubmit}>
+                <label className="solution-label" htmlFor="solution-answer">
+                  Respuesta
+                </label>
+                <div className="solution-controls">
+                  <input
+                    id="solution-answer"
+                    className="solution-input"
+                    type="text"
+                    value={solution}
+                    onChange={(event) => setSolution(event.target.value)}
+                    placeholder="Escribe tu respuesta"
+                    autoComplete="off"
+                    disabled={solutionLoading}
+                  />
+                  <button className="solution-submit" type="submit" disabled={solutionLoading || !solution.trim()}>
+                    {solutionLoading ? "Comprobando…" : "Comprobar"}
+                  </button>
+                </div>
+              </form>
+            </section>
+
             {!pistasLoading && !pistasError && <PistaList pistas={pistas} />}
           </article>
         )}
       </main>
+
+      {solutionResult && (
+        <div className="solution-modal-backdrop" role="presentation">
+          <section
+            className={`solution-modal${solutionResult.correct ? " is-correct" : " is-wrong"}`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="solution-modal-title"
+          >
+            <span className="solution-modal-mark" aria-hidden="true">
+              {solutionResult.correct ? "✓" : "×"}
+            </span>
+            <p className="solution-modal-eyebrow">
+              {solutionResult.correct ? "RESPUESTA CORRECTA" : "RESPUESTA INCORRECTA"}
+            </p>
+            <h2 id="solution-modal-title">{solutionResult.message}</h2>
+            {solutionResult.correct ? (
+              <p className="solution-modal-note">Volviendo al archivo…</p>
+            ) : (
+              <button
+                className="solution-modal-close"
+                type="button"
+                onClick={() => setSolutionResult(null)}
+              >
+                Intentar de nuevo
+              </button>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }
