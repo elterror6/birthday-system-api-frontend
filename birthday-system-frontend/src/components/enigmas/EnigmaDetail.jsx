@@ -202,10 +202,6 @@ export default function EnigmaDetail({ idenigma }) {
           ? "La respuesta es correcta."
           : "La respuesta no es correcta."),
       });
-
-      if (correct) {
-        window.setTimeout(() => window.location.assign("/home"), 1400);
-      }
     } catch {
       setSolutionResult({
         correct: false,
@@ -220,7 +216,7 @@ export default function EnigmaDetail({ idenigma }) {
     <div className="enigma-detail-page">
       <Header />
       <main className="enigma-detail-content">
-        <a className="enigma-detail-back" href="/home" aria-label="Volver a enigmas" title="Volver a enigmas">
+        <a className="enigma-detail-back" href="#top" aria-label="Volver a enigmas" title="Volver a enigmas">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M19 12H5M11 18l-6-6 6-6" />
           </svg>
