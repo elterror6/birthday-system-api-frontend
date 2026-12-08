@@ -1594,16 +1594,26 @@ body {
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-@media (max-width: 600px) {
-  .solution-section {
-    padding: 20px;
-  }
+.enigma-detail-statement .case-evidence-image {
+  margin: 1.5em 0;
+  text-align: center;
+}
 
-  .solution-controls {
-    flex-direction: column;
-  }
+.enigma-detail-statement .case-evidence-image img {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  max-height: 520px;
+  margin: 0 auto;
+  border: 1px solid #c8dbee;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #edf4fb;
+  box-shadow: 0 12px 24px #173c6621;
+}
 
-  .solution-submit {
-    width: 100%;
-  }
+.enigma-detail-statement .case-evidence-image figcaption {
+  margin-top: 0.65em;
+  color: #5a6f80;
+  font-size: 0.85rem;
 }

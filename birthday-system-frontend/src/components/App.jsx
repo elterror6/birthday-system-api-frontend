@@ -4,15 +4,15 @@ import EnigmaList from "./enigmas/EnigmaList.jsx";
 import EnigmaDetail from "./enigmas/EnigmaDetail.jsx";
 
 export default function App() {
-  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  const path = window.location.hash.slice(1).replace(/\/+$/, "") || "/";
   const enigmaMatch = path.match(/^\/home\/([^/]+)$/);
   const isAuthenticated = Boolean(sessionStorage.getItem("jwt"));
 
   useEffect(() => {
     if (path !== "/" && !isAuthenticated) {
-      window.location.replace("/");
+      window.location.hash = "/";
     } else if (path === "/" && isAuthenticated) {
-      window.location.replace("/home");
+      window.location.hash = "/home";
     }
   }, [path, isAuthenticated]);
 
