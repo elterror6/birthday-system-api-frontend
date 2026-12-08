@@ -1,7 +1,10 @@
 export function getRoutePath() {
   const base = import.meta.env.BASE_URL.replace(/\/+$/, "") || "";
-  const pathname = window.location.pathname;
-  const route = base && pathname.startsWith(base)
+  const fallbackRoute = new URLSearchParams(window.location.search).get("route");
+  const pathname = fallbackRoute != null
+    ? `/${fallbackRoute.replace(/^\/+|\/+$/g, "")}`
+    : window.location.pathname;
+  const route = base && !fallbackRoute && pathname.startsWith(base)
     ? pathname.slice(base.length) || "/"
     : pathname || "/";
   return route.replace(/\/+$/, "") || "/";

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Header from "../Header.jsx";
 import PistaList from "./PistaList.jsx";
 import { getEnigma, getAllPistasDeEnigma, setSolucion } from "../../utils/apicalls.js";
+import { navigate } from "../../utils/navigation.js";
 
 export default function EnigmaDetail({ idenigma }) {
   const [enigma, setEnigma] = useState(null);
@@ -204,7 +205,7 @@ export default function EnigmaDetail({ idenigma }) {
       });
 
       if (correct) {
-        window.setTimeout(() => window.location.assign("/home"), 1400);
+        window.setTimeout(() => navigate("/home"), 1400);
       }
     } catch {
       setSolutionResult({
@@ -220,7 +221,16 @@ export default function EnigmaDetail({ idenigma }) {
     <div className="enigma-detail-page">
       <Header />
       <main className="enigma-detail-content">
-        <a className="enigma-detail-back" href="#top" aria-label="Volver a enigmas" title="Volver a enigmas">
+        <a
+          className="enigma-detail-back"
+          href={`${import.meta.env.BASE_URL}home`}
+          aria-label="Volver a enigmas"
+          title="Volver a enigmas"
+          onClick={(event) => {
+            event.preventDefault();
+            navigate("/home");
+          }}
+        >
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M19 12H5M11 18l-6-6 6-6" />
           </svg>

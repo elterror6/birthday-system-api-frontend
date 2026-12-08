@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { navigate } from "../../utils/navigation.js";
 
 const enigmaImages = Object.fromEntries(
   Object.entries(
@@ -101,9 +102,14 @@ export default function EnigmaCard({ enigma, progressKey, onImageSettled }) {
         <p className="enigma-card-description">{description}</p>
         <a
           className="enigma-card-resolve"
-          href={id != null ? `/home/${encodeURIComponent(id)}` : undefined}
+          href={id != null ? `${import.meta.env.BASE_URL}home/${encodeURIComponent(id)}` : undefined}
           aria-disabled={id == null}
-          onClick={id == null ? (event) => event.preventDefault() : undefined}
+          onClick={(event) => {
+            event.preventDefault();
+            if (id != null) {
+              navigate(`/home/${encodeURIComponent(id)}`);
+            }
+          }}
         >
           Resolver
           <span aria-hidden="true">→</span>
