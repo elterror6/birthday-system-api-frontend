@@ -850,6 +850,30 @@ body {
   animation: none;
 }
 
+.candado-wheel.is-settling {
+  box-shadow:
+    inset 0 1px #d5eaff,
+    0 0 18px #75b7ed88,
+    0 7px 16px #2463a544;
+  animation: candado-wheel-settling 140ms linear infinite;
+}
+
+.candado-wheel.is-settling span {
+  animation: candado-wheel-speed 58ms linear infinite;
+  text-shadow: 0 0 8px #bde1ff;
+}
+
+@keyframes candado-wheel-speed {
+  0% { transform: translateY(-7px); filter: blur(1px); }
+  50% { transform: translateY(4px); filter: blur(.5px); }
+  100% { transform: translateY(-7px); filter: blur(1px); }
+}
+
+@keyframes candado-wheel-settling {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+
 .candado-caption {
   margin-top: 12px;
   color: var(--muted);

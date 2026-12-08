@@ -16,22 +16,94 @@ export default function Candado({ unlockedNumbers = [null, null, null] }) {
   const cantidadDesbloqueados = numerosDesbloqueados.filter((number) => number != null).length;
 
   const [ticks, setTicks] = useState(() => POSICIONES.map(() => 0));
+  const [settling, setSettling] = useState(() => POSICIONES.map(() => false));
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return undefined;
 
-    const interval = window.setInterval(() => {
-      setTicks((current) =>
-        current.map((value, index) =>
-          numerosDesbloqueados[index] != null
-            ? numerosDesbloqueados[index]
-            : (value + 1 + (index % 2)) % 10,
-        ),
-      );
-    }, 420);
+    if (prefersReducedMotion) {
+      setTicks(numerosDesbloqueados.map((number) => number ?? 0));
+      setSettling(POSICIONES.map(() => false));
+      return undefined;
+    }
 
-    return () => window.clearInterval(interval);
+    const revealTimers = [];
+    const spinIntervals = [];
+    const resolvedIndexes = numerosDesbloqueados
+      .map((number, index) => number == null ? null : index)
+      .filter((index) => index != null);
+
+    const lockedIndexes = numerosDesbloqueados
+      .map((number, index) => number == null ? index : null)
+      .filter((index) => index != null);
+
+    if (resolvedIndexes.length > 0) {
+      setSettling((current) => {
+        const next = [...current];
+        resolvedIndexes.forEach((index) => {
+          next[index] = true;
+        });
+        return next;
+      });
+
+      resolvedIndexes.forEach((index) => {
+        const number = numerosDesbloqueados[index];
+
+        spinIntervals[index] = window.setInterval(() => {
+          setTicks((current) => {
+            const next = [...current];
+            let randomDigit;
+
+            do {
+              randomDigit = Math.floor(Math.random() * 10);
+            } while (randomDigit === number || randomDigit === current[index]);
+
+            next[index] = randomDigit;
+            return next;
+          });
+        }, 90);
+      });
+
+      resolvedIndexes.forEach((index, resolvedPosition) => {
+        const stopDelay = 1450 + resolvedPosition * 900;
+
+        revealTimers.push(window.setTimeout(() => {
+          window.clearInterval(spinIntervals[index]);
+
+          setTicks((current) => {
+            const next = [...current];
+            next[index] = numerosDesbloqueados[index];
+            return next;
+          });
+
+          setSettling((current) => {
+            const next = [...current];
+            next[index] = false;
+            return next;
+          });
+        }, stopDelay));
+      });
+    }
+
+    const lockedInterval = lockedIndexes.length > 0
+      ? window.setInterval(() => {
+          setTicks((current) =>
+            current.map((value, index) =>
+              lockedIndexes.includes(index)
+                ? (value + 1 + (index % 2)) % 10
+                : current[index],
+            ),
+          );
+        }, 420)
+      : null;
+
+    return () => {
+      revealTimers.forEach((timer) => window.clearTimeout(timer));
+      spinIntervals.forEach((spinInterval) => {
+        if (spinInterval) window.clearInterval(spinInterval);
+      });
+      if (lockedInterval) window.clearInterval(lockedInterval);
+    };
   }, [numerosDesbloqueados]);
 
   return (
@@ -53,11 +125,15 @@ export default function Candado({ unlockedNumbers = [null, null, null] }) {
           const isUnlocked = numerosDesbloqueados[wheelIndex] != null;
           return (
             <div
-              className={`candado-wheel${isUnlocked ? " is-unlocked" : " is-locked"}`}
+              className={`candado-wheel${isUnlocked ? " is-unlocked" : " is-locked"}${settling[wheelIndex] ? " is-settling" : ""}`}
               key={wheelIndex}
               style={{ "--wheel-delay": `${wheelIndex * 35}ms` }}
             >
-              <span>{isUnlocked ? numerosDesbloqueados[wheelIndex] : ticks[wheelIndex]}</span>
+              <span>
+                {settling[wheelIndex]
+                  ? ticks[wheelIndex]
+                  : (isUnlocked ? numerosDesbloqueados[wheelIndex] : ticks[wheelIndex])}
+              </span>
             </div>
           );
         })}
